@@ -1,18 +1,18 @@
-import { prisma } from '../../prisma';
+import { getPrisma } from '../../prisma';
 import { HotelBooking } from '../../types';
 import { IHotelBookingRepository } from '../interfaces';
 
 export class HotelBookingDbRepository implements IHotelBookingRepository {
     async getAll(): Promise<HotelBooking[]> {
-        const bookings = await prisma.hotelBooking.findMany();
-        return bookings.map((b: { createdDate: { toISOString: () => any; }; }) => ({
+        const bookings = await getPrisma().hotelBooking.findMany();
+        return bookings.map((b: any) => ({
             ...b,
             createdDate: b.createdDate.toISOString(),
         }));
     }
 
     async getById(id: number): Promise<HotelBooking | null> {
-        const b = await prisma.hotelBooking.findUnique({ where: { id } });
+        const b = await getPrisma().hotelBooking.findUnique({ where: { id } });
         if (!b) return null;
         return {
             ...b,
@@ -21,7 +21,7 @@ export class HotelBookingDbRepository implements IHotelBookingRepository {
     }
 
     async create(booking: HotelBooking): Promise<HotelBooking> {
-        const b = await prisma.hotelBooking.create({
+        const b = await getPrisma().hotelBooking.create({
             data: {
                 hotelId: Number(booking.hotelId),
                 clientId: Number(booking.clientId),
@@ -36,7 +36,7 @@ export class HotelBookingDbRepository implements IHotelBookingRepository {
     }
 
     async update(id: number, booking: HotelBooking): Promise<HotelBooking> {
-        const b = await prisma.hotelBooking.update({
+        const b = await getPrisma().hotelBooking.update({
             where: { id },
             data: {
                 hotelId: Number(booking.hotelId),
@@ -53,7 +53,7 @@ export class HotelBookingDbRepository implements IHotelBookingRepository {
 
     async delete(id: number): Promise<boolean> {
         try {
-            await prisma.hotelBooking.delete({ where: { id } });
+            await getPrisma().hotelBooking.delete({ where: { id } });
             return true;
         } catch {
             return false;

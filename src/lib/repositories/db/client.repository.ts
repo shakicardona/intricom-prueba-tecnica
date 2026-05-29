@@ -1,18 +1,18 @@
-import { prisma } from '../../prisma';
+import { getPrisma } from '../../prisma';
 import { Client } from '../../types';
 import { IClientRepository } from '../interfaces';
 
 export class ClientDbRepository implements IClientRepository {
   async getAll(): Promise<Client[]> {
-    const clients = await prisma.client.findMany();
-    return clients.map((c: { createdDate: { toISOString: () => any; }; }) => ({
+    const clients = await getPrisma().client.findMany();
+    return clients.map((c: any) => ({
       ...c,
       createdDate: c.createdDate.toISOString(),
     }));
   }
 
   async getById(id: number): Promise<Client | null> {
-    const c = await prisma.client.findUnique({ where: { id } });
+    const c = await getPrisma().client.findUnique({ where: { id } });
     if (!c) return null;
     return {
       ...c,
@@ -21,7 +21,7 @@ export class ClientDbRepository implements IClientRepository {
   }
 
   async create(client: Client): Promise<Client> {
-    const c = await prisma.client.create({
+    const c = await getPrisma().client.create({
       data: {
         name: client.name,
         address: client.address,
@@ -35,7 +35,7 @@ export class ClientDbRepository implements IClientRepository {
   }
 
   async update(id: number, client: Client): Promise<Client> {
-    const c = await prisma.client.update({
+    const c = await getPrisma().client.update({
       where: { id },
       data: {
         name: client.name,
@@ -51,7 +51,7 @@ export class ClientDbRepository implements IClientRepository {
 
   async delete(id: number): Promise<boolean> {
     try {
-      await prisma.client.delete({ where: { id } });
+      await getPrisma().client.delete({ where: { id } });
       return true;
     } catch {
       return false;
