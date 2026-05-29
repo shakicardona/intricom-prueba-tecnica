@@ -1,0 +1,36 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Client {
+  id          Int            @id @default(autoincrement())
+  name        String
+  address     String
+  phone       String
+  createdDate DateTime       @default(now())
+  bookings    HotelBooking[]
+}
+
+model Hotel {
+  id          Int            @id @default(autoincrement())
+  name        String
+  address     String
+  createdDate DateTime       @default(now())
+  bookings    HotelBooking[]
+}
+
+model HotelBooking {
+  id          Int      @id @default(autoincrement())
+  hotelId     Int
+  clientId    Int
+  name        String
+  address     String
+  createdDate DateTime @default(now())
+
+  hotel  Hotel  @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  client Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+}
